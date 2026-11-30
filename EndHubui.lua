@@ -162,7 +162,11 @@ function Lib:Window(cfg)
 	end)
 	self.Gui = gui
 
-	local W, H = cfg.Width or 720, cfg.Height or 470
+	local cam = workspace.CurrentCamera
+	local vp = (cam and cam.ViewportSize) or Vector2.new(1280, 720)
+	if vp.X < 100 then vp = Vector2.new(1280, 720) end
+	local W = math.min(cfg.Width or 720, math.floor(vp.X - 40))
+	local H = math.min(cfg.Height or 470, math.floor(vp.Y - 40))
 	local win = create("Frame", {
 		Name = "Window",
 		Size = UDim2.fromOffset(W, H),
@@ -229,7 +233,7 @@ function Lib:Window(cfg)
 		Name = "Tabs",
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		Size = UDim2.new(1, -280, 1, 0),
+		Size = UDim2.new(1, -306, 1, 0),
 		LayoutOrder = 3,
 		ScrollBarThickness = 0,
 		ScrollingDirection = Enum.ScrollingDirection.X,
