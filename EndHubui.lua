@@ -196,84 +196,97 @@ function Lib:Window(cfg)
 		Parent = win,
 	})
 
-	local top = create("Frame", {
-		Name = "Top",
-		Size = UDim2.new(1, 0, 0, 56),
+	local HEAD_H, TABS_H = 52, 46
+	local TOP = HEAD_H + TABS_H
+
+	local header = create("Frame", {
+		Name = "Header",
+		Size = UDim2.new(1, 0, 0, HEAD_H),
 		BackgroundColor3 = T.Sb,
-		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
 		Parent = win,
 	})
-	create("Frame", { Name = "TopLine", Size = UDim2.new(1, 0, 0, 1), Position = UDim2.fromOffset(0, 55), BackgroundColor3 = T.Line, BorderSizePixel = 0, Parent = win })
-	pad(top, 0, 12, 0, 14)
-	list(top, 10, Enum.FillDirection.Horizontal)
-	dragify(win, top)
+	pad(header, 0, 12, 0, 12)
+	list(header, 8, Enum.FillDirection.Horizontal)
+	dragify(win, header)
 
-	local logo = create("Frame", {
-		Name = "Logo",
-		Size = UDim2.fromOffset(36, 36),
-		BackgroundColor3 = T.Accent,
-		BorderSizePixel = 0,
-		LayoutOrder = 1,
-		Parent = top,
-	})
-	corner(logo, 11)
-	grad(logo, T.Accent, T.Accent2, 135)
-	if cfg.Logo then
-		create("ImageLabel", { BackgroundTransparency = 1, Image = cfg.Logo, Size = UDim2.new(1, -10, 1, -10), Position = UDim2.fromOffset(5, 5), Parent = logo })
-	else
-		create("TextLabel", { BackgroundTransparency = 1, Text = "EH", Font = FONT_B, TextSize = 15, TextColor3 = Color3.new(1, 1, 1), Size = UDim2.fromScale(1, 1), Parent = logo })
+	local function pill(order)
+		local p = create("Frame", { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 32), BackgroundColor3 = T.Bg3, BorderSizePixel = 0, LayoutOrder = order, Parent = header })
+		corner(p, 9)
+		stroke(p, T.Line2, 1)
+		pad(p, 0, 11, 0, 10)
+		create("UIListLayout", { Padding = UDim.new(0, 7), FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Parent = p })
+		return p
 	end
 
-	local nameBox = create("Frame", { Name = "Name", BackgroundTransparency = 1, Size = UDim2.fromOffset(120, 36), LayoutOrder = 2, Parent = top })
-	create("TextLabel", { BackgroundTransparency = 1, Text = cfg.Title or "End Hub", Font = FONT_B, TextSize = 15, TextColor3 = T.Text, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 1), Parent = nameBox })
-	create("TextLabel", { BackgroundTransparency = 1, Text = cfg.Sub or "", Font = FONT, TextSize = 12, TextColor3 = T.Muted, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 20), Parent = nameBox })
+	local idPill = pill(1)
+	local okId, uid = pcall(function() return LP.UserId end)
+	local av = create("ImageLabel", { BackgroundColor3 = T.Bg, Image = okId and ("rbxthumb://type=AvatarHeadShot&id=" .. tostring(uid) .. "&w=48&h=48") or "", Size = UDim2.fromOffset(22, 22), BorderSizePixel = 0, Parent = idPill })
+	corner(av, 7)
+	create("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), Text = LP.DisplayName or LP.Name, Font = FONT_M, TextSize = 13, TextColor3 = T.Text, Parent = idPill })
+
+	local timePill = pill(2)
+	local timeLbl = create("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), Text = os.date("%H:%M"), Font = FONT_M, TextSize = 13, TextColor3 = T.Muted, Parent = timePill })
+	task.spawn(function()
+		while gui.Parent do
+			pcall(function() timeLbl.Text = os.date("%H:%M") end)
+			task.wait(20)
+		end
+	end)
+
+	local titlePill = pill(3)
+	local dot = create("Frame", { Size = UDim2.fromOffset(7, 7), BackgroundColor3 = T.Accent2, BorderSizePixel = 0, Parent = titlePill })
+	corner(dot, 999)
+	create("TextLabel", { BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), Text = cfg.Title or "End Hub", Font = FONT_B, TextSize = 13, TextColor3 = T.Text, Parent = titlePill })
+
+	local tabrow = create("Frame", {
+		Name = "TabRow",
+		Size = UDim2.new(1, 0, 0, TABS_H),
+		Position = UDim2.fromOffset(0, HEAD_H),
+		BackgroundColor3 = T.Sb,
+		BackgroundTransparency = 0.3,
+		BorderSizePixel = 0,
+		Parent = win,
+	})
+	create("Frame", { Name = "Line", Size = UDim2.new(1, 0, 0, 1), Position = UDim2.fromOffset(0, TOP - 1), BackgroundColor3 = T.Line, BorderSizePixel = 0, Parent = win })
+	pad(tabrow, 0, 12, 0, 14)
 
 	local tabBar = create("ScrollingFrame", {
 		Name = "Tabs",
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		Size = UDim2.new(1, -306, 1, 0),
-		LayoutOrder = 3,
+		Size = UDim2.new(1, -58, 1, 0),
 		ScrollBarThickness = 0,
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		CanvasSize = UDim2.new(0, 0, 0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.X,
-		Parent = top,
+		Parent = tabrow,
 	})
-	create("UIListLayout", { Padding = UDim.new(0, 3), FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center, Parent = tabBar })
+	create("UIListLayout", { Padding = UDim.new(0, 4), FillDirection = Enum.FillDirection.Horizontal, SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center, Parent = tabBar })
 	self.tabBar = tabBar
 
-	local right = create("Frame", { Name = "Right", BackgroundTransparency = 1, Size = UDim2.fromOffset(78, 36), LayoutOrder = 4, Parent = top })
-	create("UIListLayout", { Padding = UDim.new(0, 8), FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Center, Parent = right })
-
-	local function iconBtn(symbol, color)
-		local b = create("TextButton", {
-			Size = UDim2.fromOffset(30, 30),
-			BackgroundColor3 = T.Bg3,
-			AutoButtonColor = false,
-			Text = symbol,
-			Font = FONT_B,
-			TextSize = 14,
-			TextColor3 = color or T.Muted,
-			BorderSizePixel = 0,
-			Parent = right,
-		})
-		corner(b, 9)
-		stroke(b, T.Line2, 1)
-		b.MouseEnter:Connect(function() tween(b, QUICK, { BackgroundColor3 = T.hover or T.Bg3 }) b.TextColor3 = color or T.Text end)
-		b.MouseLeave:Connect(function() b.TextColor3 = color or T.Muted end)
-		return b
-	end
-
-	local minBtn = iconBtn("▼")
-	local closeBtn = iconBtn("X", T.Danger)
+	local minBtn = create("TextButton", {
+		Name = "Min",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, 0, 0.5, 0),
+		Size = UDim2.fromOffset(38, 32),
+		BackgroundColor3 = T.Bg3,
+		AutoButtonColor = false,
+		Text = "▲",
+		Font = FONT_B,
+		TextSize = 13,
+		TextColor3 = T.Text,
+		BorderSizePixel = 0,
+		Parent = tabrow,
+	})
+	corner(minBtn, 9)
+	stroke(minBtn, T.Line2, 1)
 
 	local body = create("Frame", {
 		Name = "Body",
 		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 1, -56 - 32),
-		Position = UDim2.fromOffset(0, 56),
+		Size = UDim2.new(1, 0, 1, -TOP - 32),
+		Position = UDim2.fromOffset(0, TOP),
 		Parent = win,
 	})
 
@@ -321,10 +334,6 @@ function Lib:Window(cfg)
 
 	minBtn.MouseButton1Click:Connect(function() setOpen(false) end)
 	float.MouseButton1Click:Connect(function() setOpen(true) end)
-	closeBtn.MouseButton1Click:Connect(function()
-		if cfg.OnClose then pcall(cfg.OnClose) end
-		setOpen(false)
-	end)
 
 	function self:Toggle()
 		setOpen(not open)
@@ -508,7 +517,7 @@ function Lib:Window(cfg)
 				local track = create("TextButton", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(44, 24), BackgroundColor3 = T.Bg3, AutoButtonColor = false, Text = "", BorderSizePixel = 0, Parent = r })
 				corner(track, 999)
 				local ts = stroke(track, T.Line2, 1)
-				grad(track, T.Accent, T.Accent2, 0)
+				grad(track, T.Good, Color3.fromRGB(42, 200, 120), 0)
 				track.UIGradient.Enabled = false
 				local knob = create("Frame", { Size = UDim2.fromOffset(18, 18), Position = UDim2.fromOffset(3, 3), BackgroundColor3 = T.Knob, BorderSizePixel = 0, Parent = track })
 				corner(knob, 999)
@@ -517,7 +526,7 @@ function Lib:Window(cfg)
 					local info = anim and QUICK or TweenInfo.new(0)
 					track.UIGradient.Enabled = state
 					ts.Transparency = state and 1 or 0
-					tween(track, info, { BackgroundColor3 = state and T.Accent or T.Bg3 })
+					tween(track, info, { BackgroundColor3 = state and T.Good or T.Bg3 })
 					tween(knob, info, { Position = UDim2.fromOffset(state and 23 or 3, 3), BackgroundColor3 = state and Color3.new(1, 1, 1) or T.Knob })
 				end
 				paint(false)
