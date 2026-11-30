@@ -204,7 +204,7 @@ function Lib:Window(cfg)
 		BorderSizePixel = 0,
 		Parent = win,
 	})
-	create("Frame", { Name = "TopLine", Size = UDim2.new(1, 0, 0, 1), Position = UDim2.new(0, 0, 1, -1), BackgroundColor3 = T.Line, BorderSizePixel = 0, Parent = top })
+	create("Frame", { Name = "TopLine", Size = UDim2.new(1, 0, 0, 1), Position = UDim2.fromOffset(0, 55), BackgroundColor3 = T.Line, BorderSizePixel = 0, Parent = win })
 	pad(top, 0, 12, 0, 14)
 	list(top, 10, Enum.FillDirection.Horizontal)
 	dragify(win, top)
