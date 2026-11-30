@@ -168,7 +168,9 @@ function Lib:Window(cfg)
 		Size = UDim2.fromOffset(W, H),
 		Position = UDim2.new(0.5, -W / 2, 0.5, -H / 2),
 		BackgroundColor3 = T.Bg2,
+		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
+		ClipsDescendants = true,
 		Parent = gui,
 	})
 	corner(win, 18)
@@ -194,7 +196,7 @@ function Lib:Window(cfg)
 		Name = "Top",
 		Size = UDim2.new(1, 0, 0, 56),
 		BackgroundColor3 = T.Sb,
-		BackgroundTransparency = 0.35,
+		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
 		Parent = win,
 	})
@@ -261,7 +263,7 @@ function Lib:Window(cfg)
 	end
 
 	local minBtn = iconBtn("▼")
-	local closeBtn = iconBtn("✕", T.Danger)
+	local closeBtn = iconBtn("X", T.Danger)
 
 	local body = create("Frame", {
 		Name = "Body",
@@ -276,7 +278,7 @@ function Lib:Window(cfg)
 		Size = UDim2.new(1, 0, 0, 32),
 		Position = UDim2.new(0, 0, 1, -32),
 		BackgroundColor3 = T.Sb,
-		BackgroundTransparency = 0.3,
+		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
 		Parent = win,
 	})
