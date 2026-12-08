@@ -52,6 +52,16 @@ local function getHwid()
     return nil
 end
 
+local function execName()
+    local ok, a, b = pcall(function() return identifyexecutor and identifyexecutor() end)
+    if ok and type(a) == "string" and a ~= "" then
+        return (type(b) == "string" and b ~= "" and (a .. " " .. b) or a):sub(1, 40)
+    end
+    ok, a = pcall(function() return getexecutorname and getexecutorname() end)
+    if ok and type(a) == "string" and a ~= "" then return a:sub(1, 40) end
+    return "unknown"
+end
+
 local ERROR_TEXT = {
     invalid_key   = "คีย์ไม่ถูกต้อง",
     hwid_mismatch = "คีย์นี้ถูกใช้กับเครื่องอื่นแล้ว (ติดต่อแอดมินเพื่อรีเซ็ต)",
@@ -101,6 +111,7 @@ local function auth(key)
         game = tostring(game.GameId),
         place = tostring(game.PlaceId),
         variant = VARIANT,
+        exec = execName(),
     })
     if not shake then return nil, err1 end
     if not shake.ok or type(shake.sid) ~= "string" then
