@@ -18,10 +18,11 @@ local KEY_FILE = "EndHub_key.txt"                  -- จำคีย์ไว�
 --   Worker ส่งตัว Lite ให้เฉพาะคีย์ถาวร (คีย์อื่นได้สคริปต์ปกติ)
 local VARIANT = (function()
     local env = (getgenv and getgenv()) or _G
-    local k = (type(env.Kaitun) == "table" and env.Kaitun) or (type(_G.Kaitun) == "table" and _G.Kaitun)
+    local function lite(t) return type(t) == "table" and t.Lite == true end
     local hop = env.EndHubLite == true
     env.EndHubLite = nil
-    if hop or (k and k.Lite == true) then return "kaitun" end
+    if hop or lite(_G.Kaitun) or lite(env.Kaitun) or env.EndHubLiteOn ~= nil then return "kaitun" end
+    if type(env.APL_CONFIG) == "table" or type(_G.APL_CONFIG) == "table" or type(env.KaitunAP) == "table" or type(_G.KaitunAP) == "table" then return "kaitun" end
     return nil
 end)()
 
@@ -159,6 +160,15 @@ end
 ----------------------------------------------------------------
 local startMessage = "ใส่คีย์แล้วกด Verify"
 local savedKey = readSavedKey()
+local presetKey = nil
+do
+    local env = (getgenv and getgenv()) or _G
+    local pre = env.Key or env.script_key or env.EndHubKey or _G.Key or _G.script_key or _G.EndHubKey
+    if type(pre) == "string" and pre:match("%S") then
+        presetKey = (pre:gsub("%s", ""))
+        savedKey = presetKey
+    end
+end
 if not savedKey then
     local freeData = auth("FREE")
     if freeData and freeData.free and runScript(freeData.script) then
@@ -169,6 +179,7 @@ if savedKey then
     for attempt = 1, 10 do
         local data, message, code = auth(savedKey)
         if data and runScript(data.script) then
+            if presetKey then pcall(writefile, KEY_FILE, presetKey) end
             return
         end
         if REJECTED[code] then
@@ -182,7 +193,7 @@ if savedKey then
     end
 end
 
-local UI_URL = "https://raw.githubusercontent.com/xMidNxtx/ScriptR/refs/heads/main/ui.lua"
+local UI_URL = API_URL .. "/ui.lua"
 local MacLib
 for _ = 1, 5 do
     local ok, lib = pcall(function()
