@@ -100,6 +100,8 @@ local function text(props)
 	for k, v in pairs(props) do
 		base[k] = v
 	end
+	local ts = tonumber(base.TextSize) or 13
+	base.TextSize = ts <= 12.5 and ts + 2 or ts <= 15 and ts + 1 or ts
 	return new("TextLabel", base)
 end
 
