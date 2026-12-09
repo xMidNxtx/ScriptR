@@ -505,11 +505,26 @@ function Hub.new(opts)
 	end
 	self.PaintLang(true)
 
-	self.Nav = new("Frame", {
-		Position = UDim2.fromOffset(14, 108),
-		Size = UDim2.new(0, SIDE - 28, 1, -108 - 76),
+	self.NavScroll = new("ScrollingFrame", {
+		Position = UDim2.fromOffset(0, 108),
+		Size = UDim2.new(0, SIDE - 10, 1, -108 - 76),
 		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		ScrollBarThickness = 3,
+		ScrollBarImageColor3 = C.White,
+		ScrollBarImageTransparency = 0.8,
+		VerticalScrollBarInset = Enum.ScrollBarInset.None,
 		Parent = win,
+	})
+	self.Nav = new("Frame", {
+		Position = UDim2.fromOffset(14, 0),
+		Size = UDim2.new(1, -18, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = self.NavScroll,
 	}, { new("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }) })
 	self.NavOrder = 0
 	self.Indicator = new("Frame", {
@@ -518,7 +533,7 @@ function Hub.new(opts)
 		BackgroundColor3 = C.Accent,
 		BorderSizePixel = 0,
 		Visible = false,
-		Parent = win,
+		Parent = self.NavScroll,
 	}, { round(UDim.new(0, 2)) })
 
 	local lp = Players.LocalPlayer
@@ -970,7 +985,7 @@ function Tab:Select()
 	tintIcon(self.Icon, C.Accent2)
 
 	local ind = hub.Indicator
-	local y = self.Btn.AbsolutePosition.Y - hub.Win.AbsolutePosition.Y
+	local y = self.Btn.AbsolutePosition.Y - hub.Nav.AbsolutePosition.Y
 	local k = hub.Win.AbsoluteSize.Y / H
 	if k <= 0 then
 		k = 1
