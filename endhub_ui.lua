@@ -274,6 +274,11 @@ function Hub:_tx(obj, v, fmt, prop)
 	local function apply()
 		local s = tostring(tr(v, self.Lang) or "")
 		obj[prop] = fmt and fmt(s) or s
+		if prop == "Text" and obj:IsA("GuiObject") and (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) then
+			local base = obj:GetAttribute("BaseTS") or obj.TextSize
+			obj:SetAttribute("BaseTS", base)
+			obj.TextSize = s:find("\224[\184\185]") and math.floor(base * 1.15 + 0.5) or base
+		end
 	end
 	apply()
 	if type(v) == "table" then
@@ -1921,7 +1926,7 @@ function Card:Segment(opts)
 			Size = UDim2.new(1 / n, 0, 1, 0),
 			BackgroundTransparency = 1,
 			Font = Enum.Font.GothamBold,
-			TextSize = 13,
+			TextSize = 14.5,
 			TextColor3 = C.Mut,
 			AutoButtonColor = false,
 			ZIndex = 2,
