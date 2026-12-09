@@ -444,28 +444,30 @@ function Hub.new(opts)
 	self:_tx(text({ Position = UDim2.fromOffset(64, 39), Size = UDim2.fromOffset(124, 14), TextSize = 11.5, TextColor3 = C.Mut, TextTruncate = Enum.TextTruncate.AtEnd, Parent = win }), opts.Subtitle or "")
 
 	local langBox = new("Frame", {
-		Position = UDim2.fromOffset(20, 66),
-		Size = UDim2.fromOffset(84, 28),
+		Position = UDim2.fromOffset(14, 66),
+		Size = UDim2.fromOffset(SIDE - 28, 32),
 		BackgroundColor3 = C.White,
-		BackgroundTransparency = 0.95,
+		BackgroundTransparency = 0.965,
 		Parent = win,
-	}, { round(9), stroke(0.92) })
+	}, { round(10), stroke(0.93) })
 	local langPill = new("Frame", {
 		Position = UDim2.fromOffset(3, 3),
-		Size = UDim2.new(0.5, -3, 1, -6),
+		Size = UDim2.new(0.5, -4, 1, -6),
 		BackgroundColor3 = C.Accent,
+		BackgroundTransparency = 0.78,
 		Parent = langBox,
-	}, { round(7), new("UIGradient", { Rotation = 45, Color = ColorSequence.new(C.Hero1, C.Accent) }) })
+	}, { round(8), stroke(0.55, C.Accent2) })
 	local langBtns = {}
-	for i, code in ipairs({ "TH", "EN" }) do
+	for i, item in ipairs({ { "TH", "ไทย" }, { "EN", "English" } }) do
+		local code = item[1]
 		local b = new("TextButton", {
 			Position = UDim2.fromScale((i - 1) / 2, 0),
 			Size = UDim2.fromScale(0.5, 1),
 			BackgroundTransparency = 1,
 			AutoButtonColor = false,
-			Text = code,
-			Font = Enum.Font.GothamBold,
-			TextSize = 11.5,
+			Text = item[2],
+			Font = Enum.Font.GothamMedium,
+			TextSize = 12.5,
 			TextColor3 = C.Mut,
 			ZIndex = 2,
 			Parent = langBox,
@@ -487,16 +489,18 @@ function Hub.new(opts)
 	end
 	self.PaintLang = function(instant)
 		local t = instant and 0 or 0.25
-		tween(langPill, t, { Position = self.Lang == "TH" and UDim2.fromOffset(3, 3) or UDim2.new(0.5, 0, 0, 3) })
+		tween(langPill, t, { Position = self.Lang == "TH" and UDim2.fromOffset(3, 3) or UDim2.new(0.5, 1, 0, 3) })
 		for code, b in pairs(langBtns) do
-			tween(b, t, { TextColor3 = code == self.Lang and C.White or C.Mut })
+			local on = code == self.Lang
+			b.Font = on and Enum.Font.GothamBold or Enum.Font.GothamMedium
+			tween(b, t, { TextColor3 = on and C.Text or C.Mut })
 		end
 	end
 	self.PaintLang(true)
 
 	self.Nav = new("Frame", {
-		Position = UDim2.fromOffset(14, 102),
-		Size = UDim2.new(0, SIDE - 28, 1, -102 - 76),
+		Position = UDim2.fromOffset(14, 108),
+		Size = UDim2.new(0, SIDE - 28, 1, -108 - 76),
 		BackgroundTransparency = 1,
 		Parent = win,
 	}, { new("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }) })
@@ -850,7 +854,7 @@ end
 
 function Hub:Tab(opts)
 	opts = opts or {}
-	local tab = setmetatable({ Hub = self, Name = opts.Name or "Tab", Desc = opts.Desc or "", Anim = {}, Stats = {}, Order = 0 }, Tab)
+	local tab = setmetatable({ Hub = self, Name = opts.Name or "Tab", Desc = opts.Desc or "", Anim = {}, StatList = {}, Order = 0 }, Tab)
 	tab.Key = tostring(key(tab.Name))
 	if opts.Section and key(opts.Section) ~= self.LastSection then
 		self.LastSection = key(opts.Section)
@@ -988,7 +992,7 @@ function Tab:_replay()
 		body.Position = UDim2.fromOffset(0, 12)
 		tween(body, 0.45, { Position = UDim2.fromOffset(0, 0) }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, math.min(i, 8) * 0.04)
 	end
-	for _, s in ipairs(self.Stats) do
+	for _, s in ipairs(self.StatList) do
 		s:_replay()
 	end
 end
@@ -1168,7 +1172,7 @@ function Tab:Stats(list)
 			self.Value.Text = fmt(0)
 			tween(nv, self.Dur or 1.1, { Value = self.CountTo }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out, 0.15)
 		end
-		table.insert(self.Stats, stat)
+		table.insert(self.StatList, stat)
 		out[i] = stat
 	end
 	return out
@@ -1237,16 +1241,19 @@ function Card:_row(height, auto)
 	})
 end
 
-function Card:_field(label, height)
+function Card:_field(label, height, desc)
 	local row = self:_row(nil, true)
 	new("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = row })
+	local head
 	if label then
-		local head = new("Frame", { LayoutOrder = 0, Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, Parent = row })
-		caps(label, { Size = UDim2.new(0.6, 0, 1, 0), Parent = head }, self.Hub)
+		head = new("Frame", { LayoutOrder = -2, Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, Parent = row })
+		caps(label, { Size = UDim2.new(0.6, 0, 1, 0), TextTruncate = Enum.TextTruncate.AtEnd, Parent = head }, self.Hub)
 		row:SetAttribute("Head", true)
-		return row, head
 	end
-	return row
+	if desc then
+		self.Hub:_tx(text({ LayoutOrder = -1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextSize = 11.5, TextColor3 = C.Mut, TextWrapped = true, Parent = row }), desc)
+	end
+	return row, head
 end
 
 function Card:Divider()
@@ -1363,6 +1370,9 @@ end
 
 function Card:Dropdown(opts)
 	opts = opts or {}
+	if opts.Multi then
+		return self:_multi(opts)
+	end
 	local hub = self.Hub
 	local items = opts.Options or {}
 	local function txt(o)
@@ -1389,10 +1399,11 @@ function Card:Dropdown(opts)
 	local current = opts.Default or items[1]
 	local saved = hub:_saved(id)
 	local loaded = type(saved) == "string" and find(items, saved)
+	local chosen = loaded and true or false
 	if loaded then
 		current = loaded
 	end
-	local row = self:_field(opts.Label)
+	local row = self:_field(opts.Label, nil, opts.Desc)
 	local box = new("TextButton", {
 		LayoutOrder = 1,
 		Size = UDim2.new(1, 0, 0, 38),
@@ -1408,12 +1419,18 @@ function Card:Dropdown(opts)
 	local main = text({ LayoutOrder = 1, Size = UDim2.fromOffset(0, 18), AutomaticSize = Enum.AutomaticSize.X, Font = Enum.Font.GothamBold, TextSize = 13.5, Parent = lbl })
 	local sub = text({ LayoutOrder = 2, Size = UDim2.fromOffset(0, 18), AutomaticSize = Enum.AutomaticSize.X, TextSize = 11.5, TextColor3 = C.Mut, Parent = lbl })
 	local chev = hub:_icon(box, "chevron", 18, C.Mut, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) })
-	local list = new("Frame", {
+	local list = new("ScrollingFrame", {
 		LayoutOrder = 2,
 		Size = UDim2.new(1, 0, 0, 0),
 		BackgroundColor3 = C.White,
 		BackgroundTransparency = 0.97,
+		BorderSizePixel = 0,
 		ClipsDescendants = true,
+		ScrollBarThickness = 3,
+		ScrollBarImageTransparency = 0.5,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		Visible = false,
 		Parent = row,
 	}, {
@@ -1436,7 +1453,7 @@ function Card:Dropdown(opts)
 	end
 	local function setOpen(v)
 		open = v
-		local h = v and (#entries * 30 + 8) or 0
+		local h = v and (math.min(#entries, 8) * 30 + 8) or 0
 		tween(chev, 0.25, { Rotation = v and 180 or 0 })
 		tween(box, 0.2, { BackgroundTransparency = v and 0.92 or 0.95 })
 		if v then
@@ -1473,6 +1490,7 @@ function Card:Dropdown(opts)
 	end
 	function api:Set(v, silent)
 		current = v
+		chosen = true
 		paint()
 		hub:_changed()
 		if not silent and opts.Callback then
@@ -1484,13 +1502,30 @@ function Card:Dropdown(opts)
 	end
 	function api:Refresh(newItems, keep)
 		items = newItems or {}
-		if not keep then
-			current = (current and find(items, txt(current))) or items[1]
-			hub:_changed()
+		local before = current and txt(current) or nil
+		local pick
+		if not chosen and type(saved) == "string" then
+			pick = find(items, saved)
+			if pick then
+				chosen = true
+			end
+		end
+		pick = pick or (before and find(items, before))
+		if pick then
+			current = pick
+		elseif not keep then
+			current = items[1]
 		end
 		build()
 		if open then
 			setOpen(true)
+		end
+		local after = current and txt(current) or nil
+		if after ~= before then
+			hub:_changed()
+			if opts.Callback and current ~= nil then
+				task.spawn(opts.Callback, out(current))
+			end
 		end
 	end
 	box.Activated:Connect(function()
@@ -1518,6 +1553,308 @@ function Card:Dropdown(opts)
 	return api
 end
 
+function Card:_multi(opts)
+	local hub = self.Hub
+	local items = opts.Options or {}
+	local function txt(o)
+		return tostring(key(type(o) == "table" and o.Text or o))
+	end
+	local function show(o)
+		return tostring(hub:T(type(o) == "table" and o.Text or o))
+	end
+	local id = self:_id(opts.Label or "Dropdown", opts)
+	local sel = {}
+	local function load(v)
+		sel = {}
+		if type(v) ~= "table" then
+			return
+		end
+		for k, x in pairs(v) do
+			if type(k) == "number" then
+				sel[txt(x)] = true
+			elseif x then
+				sel[tostring(k)] = true
+			end
+		end
+	end
+	load(opts.Default)
+	local saved = hub:_saved(id)
+	local loaded = type(saved) == "table"
+	if loaded then
+		load(saved)
+	end
+	local row = self:_field(opts.Label, nil, opts.Desc)
+	local box = new("TextButton", { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = C.White, BackgroundTransparency = 0.95, AutoButtonColor = false, Text = "", Parent = row }, { round(10), stroke(0.91) })
+	local main = text({ Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -44, 1, 0), Font = Enum.Font.GothamBold, TextSize = 13.5, TextTruncate = Enum.TextTruncate.AtEnd, Parent = box })
+	local chev = hub:_icon(box, "chevron", 18, C.Mut, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) })
+	local list = new("ScrollingFrame", {
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, 0),
+		BackgroundColor3 = C.White,
+		BackgroundTransparency = 0.97,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		ScrollBarThickness = 3,
+		ScrollBarImageTransparency = 0.5,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		Visible = false,
+		Parent = row,
+	}, {
+		round(10),
+		stroke(0.92),
+		new("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 4) }),
+		new("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }),
+	})
+	local open = false
+	local api = {}
+	local entries = {}
+	local function list_()
+		local o = {}
+		for _, it in ipairs(items) do
+			if sel[txt(it)] then
+				o[#o + 1] = txt(it)
+			end
+		end
+		return o
+	end
+	local function map()
+		local m = {}
+		for _, k in ipairs(list_()) do
+			m[k] = true
+		end
+		return m
+	end
+	local function paint()
+		local s = {}
+		for _, it in ipairs(items) do
+			if sel[txt(it)] then
+				s[#s + 1] = show(it)
+			end
+		end
+		if #s == 0 then
+			main.Text = tostring(hub:T({ th = "เลือก…", en = "Select…" }))
+		elseif #s <= 2 then
+			main.Text = table.concat(s, ", ")
+		else
+			main.Text = s[1] .. ", " .. s[2] .. "  <font color=\"#968FAF\">+" .. (#s - 2) .. "</font>"
+		end
+		for _, e in ipairs(entries) do
+			local on = sel[txt(e.Item)] == true
+			e.Label.TextColor3 = on and C.Accent2 or C.Text
+			e.Check.Visible = on
+		end
+	end
+	local function setOpen(v)
+		open = v
+		local h = v and (math.min(#entries, 8) * 30 + 8) or 0
+		tween(chev, 0.25, { Rotation = v and 180 or 0 })
+		tween(box, 0.2, { BackgroundTransparency = v and 0.92 or 0.95 })
+		if v then
+			list.Visible = true
+		end
+		tween(list, 0.28, { Size = UDim2.new(1, 0, 0, h) }).Completed:Once(function()
+			if not open then
+				list.Visible = false
+			end
+		end)
+	end
+	local function fire()
+		hub:_changed()
+		if opts.Callback then
+			task.spawn(opts.Callback, map())
+		end
+	end
+	local function build()
+		for _, e in ipairs(entries) do
+			e.Btn:Destroy()
+		end
+		table.clear(entries)
+		for i, it in ipairs(items) do
+			local b = new("TextButton", { LayoutOrder = i, Size = UDim2.new(1, 0, 0, 30), BackgroundColor3 = C.White, BackgroundTransparency = 1, AutoButtonColor = false, Text = "", Parent = list }, { round(7) })
+			local l = text({ Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -40, 1, 0), Text = show(it), TextSize = 13, Parent = b })
+			local ck = hub:_icon(b, "check", 16, C.Accent2, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Visible = false })
+			b.MouseEnter:Connect(function()
+				tween(b, 0.12, { BackgroundTransparency = 0.94 })
+			end)
+			b.MouseLeave:Connect(function()
+				tween(b, 0.12, { BackgroundTransparency = 1 })
+			end)
+			b.Activated:Connect(function()
+				local k = txt(it)
+				sel[k] = not sel[k] or nil
+				paint()
+				fire()
+			end)
+			entries[i] = { Btn = b, Label = l, Check = ck, Item = it }
+		end
+		paint()
+	end
+	function api:Set(v, silent)
+		load(v)
+		paint()
+		if silent then
+			hub:_changed()
+		else
+			fire()
+		end
+	end
+	function api:Get()
+		return map()
+	end
+	function api:Refresh(newItems)
+		local before = table.concat(list_(), "\0")
+		items = newItems or {}
+		build()
+		if open then
+			setOpen(true)
+		end
+		if table.concat(list_(), "\0") ~= before then
+			fire()
+		end
+	end
+	box.Activated:Connect(function()
+		setOpen(not open)
+	end)
+	build()
+	hub:_flag(id, {
+		Get = function()
+			local o = {}
+			for k, on in pairs(sel) do
+				if on then
+					o[#o + 1] = k
+				end
+			end
+			table.sort(o)
+			return o
+		end,
+		Set = function(v)
+			api:Set(v)
+		end,
+		Default = {},
+	})
+	if loaded and opts.Callback then
+		task.spawn(opts.Callback, map())
+	end
+	hub:OnLang(function()
+		for _, e in ipairs(entries) do
+			e.Label.Text = show(e.Item)
+		end
+		paint()
+	end)
+	return api
+end
+
+function Card:Input(opts)
+	opts = opts or {}
+	local hub = self.Hub
+	local id = self:_id(opts.Label or "Input", opts)
+	local value = tostring(opts.Default or "")
+	local saved = hub:_saved(id)
+	local loaded = type(saved) == "string"
+	if loaded then
+		value = saved
+	end
+	local row = self:_field(opts.Label, nil, opts.Desc)
+	local box = new("Frame", { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = C.White, BackgroundTransparency = 0.95, Parent = row }, { round(10) })
+	local st = stroke(0.91)
+	st.Parent = box
+	local tb = new("TextBox", {
+		Position = UDim2.fromOffset(12, 0),
+		Size = UDim2.new(1, -24, 1, 0),
+		BackgroundTransparency = 1,
+		ClearTextOnFocus = false,
+		Font = Enum.Font.Gotham,
+		TextSize = 13,
+		TextColor3 = C.Text,
+		PlaceholderColor3 = C.Dim,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Text = value,
+		Parent = box,
+	})
+	local function ph()
+		tb.PlaceholderText = tostring(hub:T(opts.Placeholder or "") or "")
+	end
+	ph()
+	hub:OnLang(ph)
+	local api = {}
+	function api:Set(v, silent)
+		value = tostring(v or "")
+		tb.Text = value
+		hub:_changed()
+		if not silent and opts.Callback then
+			task.spawn(opts.Callback, value)
+		end
+	end
+	function api:Get()
+		return value
+	end
+	tb.Focused:Connect(function()
+		tween(box, 0.15, { BackgroundTransparency = 0.92 })
+		tween(st, 0.15, { Transparency = 0.4, Color = C.Accent })
+	end)
+	tb.FocusLost:Connect(function()
+		tween(box, 0.15, { BackgroundTransparency = 0.95 })
+		tween(st, 0.15, { Transparency = 0.91, Color = C.White })
+		if tb.Text ~= value then
+			api:Set(tb.Text)
+		end
+	end)
+	hub:_flag(id, {
+		Get = function()
+			return value
+		end,
+		Set = function(v)
+			api:Set(v)
+		end,
+		Default = tostring(opts.Default or ""),
+	})
+	if loaded and opts.Callback then
+		task.spawn(opts.Callback, value)
+	end
+	return api
+end
+
+function Card:Log(opts)
+	opts = opts or {}
+	local max = opts.MaxLines or 60
+	local row = self:_row(opts.Height or 160)
+	local sf = new("ScrollingFrame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = C.White,
+		BackgroundTransparency = 0.97,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 3,
+		ScrollBarImageTransparency = 0.5,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		Parent = row,
+	}, {
+		round(10),
+		stroke(0.93),
+		new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
+	})
+	local lbl = text({ Size = UDim2.new(1, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextSize = 11.5, TextColor3 = C.Mut, TextWrapped = true, RichText = false, TextYAlignment = Enum.TextYAlignment.Top, Parent = sf })
+	local lines = {}
+	local api = {}
+	function api:Add(t)
+		table.insert(lines, 1, os.date("%H:%M:%S") .. "  " .. tostring(t))
+		while #lines > max do
+			table.remove(lines)
+		end
+		lbl.Text = table.concat(lines, "\n")
+	end
+	api.Info, api.Warn, api.Error, api.Success = api.Add, api.Add, api.Add, api.Add
+	function api:Clear()
+		table.clear(lines)
+		lbl.Text = ""
+	end
+	return api
+end
+
 function Card:Segment(opts)
 	opts = opts or {}
 	local items = opts.Options or {}
@@ -1537,7 +1874,7 @@ function Card:Segment(opts)
 			idx, loaded = i, true
 		end
 	end
-	local row = self:_field(opts.Label)
+	local row = self:_field(opts.Label, nil, opts.Desc)
 	local wrap = new("Frame", { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = C.White, BackgroundTransparency = 0.96, Parent = row }, { round(11), stroke(0.92) })
 	local inner = new("Frame", { Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8), BackgroundTransparency = 1, Parent = wrap })
 	local pill = new("Frame", { Size = UDim2.new(1 / n, 0, 1, 0), Position = UDim2.fromScale((idx - 1) / n, 0), BackgroundColor3 = C.White, BackgroundTransparency = 0.88, Parent = inner }, { round(8), stroke(0.9) })
@@ -1610,7 +1947,7 @@ function Card:Slider(opts)
 	if loaded then
 		value = math.clamp(saved, min, max)
 	end
-	local row, head = self:_field(opts.Label)
+	local row, head = self:_field(opts.Label, nil, opts.Desc)
 	local valLbl = text({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0.4, 0, 1, 0), Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = C.Accent2, TextXAlignment = Enum.TextXAlignment.Right, Parent = head or row })
 	local area = new("TextButton", { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Parent = row })
 	local track = new("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, 5), BackgroundColor3 = C.White, BackgroundTransparency = 0.9, Parent = area }, { round() })
